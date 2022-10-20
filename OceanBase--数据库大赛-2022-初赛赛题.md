@@ -110,9 +110,11 @@ select * form t where d=’2021-02-30‘； 这种场景在mysql下面是返回�
 不要仅仅使用最简单的笛卡尔积运算，否则可能会内存不足。
 ### 7. 聚合运算
 本题中的聚合运算只需要考虑单表的情况，后续的题目中用到聚合运算的可能涉及多表。
-字符串可以不考虑AVG运算。
+
 最少需要考虑的场景：
 假设有一张表 create table t(id int, name char, price float);
+
+```sql
 select count(*) from t;
 select count(id) from t;
 select min(id) from t;
@@ -122,10 +124,16 @@ select max(name) from t;
 select avg(id) from t; -- 整数做AVG运算，输出可能是浮点数，所以要注意浮点数输出格式
 select avg(price) from t;
 select avg(price), max(id), max(name) from t;
+```
+
 还需要考虑一些异常场景：
+
+```sql
 select count(*,id) from t;
 select count() from t;
 select count(not_exists_col) from t;
+```
+
 ### 8. inner-join
 inner-join 与 多表查询类似，很多同学做完多表查询就开始做inner-join了。 inner-join出现非常多的一个问题就是下面的语句，返回了空数据，或者没有任何返回，可能是测试时程序coredump，或者长时间没有返回结果，比如死循环。测试语句是：
 select * from join_table_large_1 inner join join_table_large_2 on join_table_large_1.id=join_table_large_2.id inner join join_table_large_3 on join_table_large_1.id=join_table_large_3.id inner join join_table_large_4 on join_table_large_3.id=join_table_large_4.id and join_table_large_4.num4 <= 5 inner join join_table_large_5 on 1=1 inner join join_table_large_6 on join_table_large_5.id=join_table_large_6.id where join_table_large_3.num3 <10 and join_table_large_5.num5>90;
@@ -177,12 +185,15 @@ select avg(num) from t;-- 如果是AVG，字段值为NULL的行不进入统计�
 - 唯一索引
 
 当唯一索引中某列允许为NULL将破坏该列的唯一性，如
+```sql
 create table t(id1 nullable, id2 nullable);
 create unique index id1_id2 on t(id1,id2);
 insert into t values(1,null);
 insert into t values(1,null);-- 允许
 insert into t values(2,2);
 insert into t values(2,2);-- 不允许
+```
+
 ### 10. 函数
 
 - length()
