@@ -2,8 +2,11 @@
 为了让更多的同学能够通过OceanBase数据库大赛学习到数据库实战知识，我们在MiniOB的基础上设计了一系列从浅入深的题目。这些题目的入门门槛较低，适合所有参赛选手。 面向的对象主要是在校学生，数据库爱好者，或者对基础技术有兴趣的爱好者。MiniOB 对诸多模块做了简化，比如不考虑并发操作，事务比较简单。 初赛的目标是让不熟悉数据库设计和实现的同学能够快速的了解与深入学习数据库内核，期望通过miniob相关训练之后，能够对各个数据库内核模块的功能与它们之间的关联有所了解，并能够在使用数据库时，设计出高效的SQL，并帮助降低学习OceanBase 内核的门槛。
 # 题目介绍
 初赛题目按照难度排序，列表中靠后的题目可能依赖前面题目实现的功能，题目按照难度和工作量计分。
+
 **计分规则：每实现一个题并通过对应的测试，就获得对应的分数，一个题要么通过要么不通过。**
+
 作为练习，前面的题目在单个实现时，是比较简单的。而后面的题目与前面功能的互动会更多，希望你能够在实现某个功能时，考虑一下多个功能之间的关联。比如实现了多字段索引，可以考虑下多字段索引的唯一索引、根据索引查询数据等功能。另外，可以给自己提高一点难度。比如在实现表查询时，可以假设内存中无法容纳这么多数据，那么如何创建临时文件，以及如何分批次发送结果到客户端。
+
 # 题目列表
 | **名称** | **分值** | **描述** | **测试用例示例** | **前置题目依赖** |
 | --- | --- | --- | --- | --- |
@@ -38,18 +41,28 @@
 基础测试是隐藏的测试case，是代码本身就有的功能，比如创建表、插入数据等。如果选手把原生仓库代码提交上去，就能够测试通过basic。做其它题目时，可能会影响到basic测试用例，需要注意。
 ### 浮点数展示问题
 按照输出要求，浮点数最多保留两位小数，并且去掉多余的0。目前没有直接的接口能够输出这种格式。比如 printf("%.2f", f); 会输出 1.00，printf("%g", f); 虽然会删除多余的0，但是数据比较大或者小数位比较多时展示结果也不符合要求。
+
 ### 1. select-meta 测试
 这个测试对应了“元数据校验”。选手们应该先做这个case。
 常见测试失败场景有一个是 where 条件校验时 server core了。
 需要支持`select *,col1,... from t;`，不支持`select col1,* from t;`
+
 ### 2. drop-table case测试
 目前遇到最多的失败情况是没有校验元数据，比如表删除后，再执行select，按照“元数据校验”规则，应该返回"FAILURE"。
+
 ### 3. update 测试
 update 也要考虑元数据校验，比如更新不存在的表、更新不存在的字段等。
+
 对于基本数据类型间的转换，将放在复杂update（update-select）进行考察。
+
 更新需要考虑的几个场景，如果这个case没有过，可以对比一下：
+
 假设存在这个表：
+```sql
 create table t (id int, name char, col1 int, col2 int);
+```
+
+```sql
 --表上有个索引
 create index i_id on t (id);
 -- 单行更新
@@ -62,6 +75,9 @@ update t set id=4 where name='c';
 update t set col1=100;
 -- where 条件有多个
 update t set name='abc' where col1=0 and col2=0;
+
+```
+
 一些异常场景：
 
 - 更新不存在的表
@@ -77,6 +93,7 @@ update t set name='abc' where col1=0 and col2=0;
 **问题：**
 - 如果转换数字溢出怎么处理?（不考虑）
 - 是否考虑十六进制/八进制?（不考虑）
+
 #### 数字转字符串
 **问题：**
 - 转换是否带符号? （不带）
@@ -95,24 +112,36 @@ update t set name='abc' where col1=0 and col2=0;
 - 是否需要考虑日期与其它类型的转换？（不需要）
 #### 其他参考 
 MySQL 的类型转换可参考 [https://dev.mysql.com/doc/refman/8.0/en/type-conversion.html](https://dev.mysql.com/doc/refman/8.0/en/type-conversion.html)
+
 ### 5. date 测试
 date测试需要注意校验日期有效性。比如输入"2021-2-31"，一个非法的日期，应该返回"FAILURE"。
-date不需要考虑和string(char)做对比。比如 select * from t where d > '123'; select * from t where d < 'abc'; 不会测试这种场景。但是需要考虑日期与日期的比较，比如select * from t where d > '2021-01-21';。
+
+date不需要考虑和string(char)做对比。比如 `select * from t where d > '123'; select * from t where d < 'abc'`; 不会测试这种场景。但是需要考虑日期与日期的比较，比如 `select * from t where d > '2021-01-21';`。
+
 date也不会用来计算平均值。
-select * form t where d=’2021-02-30‘； 这种场景在mysql下面是返回空数据集，但是我们现在约定都返回 FAILURE。
+
+`select * form t where d='2021-02-30'`； 这种场景在mysql下面是返回空数据集，但是我们现在约定都返回 FAILURE。
+
 温馨提示：date 可以使用整数存储，简化处理。
+
 ### 6. 多表查询
-多表查询的输入SQL，只要是字段，都会带表名。比如不会存在 select id from t1,t2;
-不带字段名称的场景（会测试）：select * from t1,t2;
-带字段：select t1.id, t1.age, t2.name from t1,t2 where t1.id=t2.id;
-或者：select t1.* , t2.name from t1,t2 where t1.id=t2.id;
-多表查询，查询出来单个字段时，也需要加上表名字。原始代码中，会把表名给删除掉。比如select t1.id from t1,t2; 应该输出列名： t1.id。这里需要调整原始代码。输出列名的规则是：单表查询不带表名，多表查询带表名。
+多表查询的输入SQL，只要是字段，都会带表名。比如不会存在 `select id from t1,t2`;
+
+不带字段名称的场景（会测试）：`select * from t1,t2`;
+
+带字段：`select t1.id, t1.age, t2.name from t1,t2 where t1.id=t2.id`;
+
+或者：`select t1.* , t2.name from t1,t2 where t1.id=t2.id`;
+
+多表查询，查询出来单个字段时，也需要加上表名字。原始代码中，会把表名给删除掉。比如 `select t1.id from t1,t2;` 应该输出列名： t1.id。这里需要调整原始代码。输出列名的规则是：单表查询不带表名，多表查询带表名。
+
 不要仅仅使用最简单的笛卡尔积运算，否则可能会内存不足。
+
 ### 7. 聚合运算
 本题中的聚合运算只需要考虑单表的情况，后续的题目中用到聚合运算的可能涉及多表。
 
 最少需要考虑的场景：
-假设有一张表 create table t(id int, name char, price float);
+假设有一张表 `create table t(id int, name char, price float);`
 
 ```sql
 select count(*) from t;
@@ -136,32 +165,39 @@ select count(not_exists_col) from t;
 
 ### 8. inner-join
 inner-join 与 多表查询类似，很多同学做完多表查询就开始做inner-join了。 inner-join出现非常多的一个问题就是下面的语句，返回了空数据，或者没有任何返回，可能是测试时程序coredump，或者长时间没有返回结果，比如死循环。测试语句是：
+```sql
 select * from join_table_large_1 inner join join_table_large_2 on join_table_large_1.id=join_table_large_2.id inner join join_table_large_3 on join_table_large_1.id=join_table_large_3.id inner join join_table_large_4 on join_table_large_3.id=join_table_large_4.id and join_table_large_4.num4 <= 5 inner join join_table_large_5 on 1=1 inner join join_table_large_6 on join_table_large_5.id=join_table_large_6.id where join_table_large_3.num3 <10 and join_table_large_5.num5>90;
+```
+
 ### 9. 支持NULL类型
 NULL的测试case描述的太过简单，这里做一下补充说明。 NULL的功能在设计时，参考了mariadb的做法。包括NULL的比较规则：任何值与NULL做对比，结果都是**FALSE**。
 因为miniob的特殊性，字段默认都是不能作为NULL的，所以在该题的测试用例中，要求增加关键字nullable，表示字段可以是NULL。
 **需要考虑的场景**
 
+
 - 建表 
 
+```sql
 create table t(id int, num int nullable, birthday date nullable); 
 -- 表示创建一个表t,字段num和birthday可以是NULL, 而id不能是NULL。
-
+```
 - 建索引 
-
+```sql
 create index i_num on t(num);  -- 支持在可以为NULL的字段上建索引
+```
 
 - 支持增(包括多条插入)删改(包括复杂更新)查
-
+```sql
 insert into t values(1, 2, '2020-01-01'); 
 insert into t values(1, null, null);
 insert into t values(1, null, '2020-02-02'); -- 同学们自己多考虑几种场景
 insert into t values(null, 1, '2020-01-02'),(2,null,null); -- 应该返回FAILURE，因为ID不能是NULL
 update t set id=null, num=null where id =1;-- 应该返回FAILURE，因为ID不能是NULL
 select * from t; -- 全表遍历 
+```
 
 -  null 条件查询 -- 同学们自己多测试几种场景 
-
+```sql
 select * from t where id is null; 
 select * from t where id is not null; 
 select * from t where num is null;  
@@ -172,15 +208,18 @@ select * from t where 'a'=null;
 select * from t where null = null; 
 select * from t where null is null; -- 注意 = 与 is 的区别 
 select * from t where '2020-01-31' is null;
+```
 
 - 多表查询
 - 多表连接
 - 聚合
 
+```sql
 select count(*) from t; 
 select count(num) from t; -- 字段值是NULL时，比较特殊，不需要统计在内。
 select avg(num) from t;-- 如果是AVG，字段值为NULL的行不进入统计。
 -- 所有行的字段为NULL时则min/max/avg/sum结果为NULL
+```
 
 - 唯一索引
 
@@ -200,15 +239,20 @@ insert into t values(2,2);-- 不允许
 
 length()函数用于计算字段的长度，对于字符串来说就是字符的个数，对于整数和浮点数来说就是有效数字的位数，这里简化了函数功能，只需要考虑字符串的长度，其他数据类型返回FAILURE即可。
 length既可以出现在查询结果中，也可以出现在查询条件中，还可以出现在无表查询语句中：
+
+```sql
 select length('this is a string');
 select length(name) from table where length(name)>5;
+```
 
 - round()
 
 round()函数用于把数值字段舍入为指定的小数位数，这里只考虑浮点数。
 round()函数可以只有一个参数，表示数据取整，它也可以有两个参数，第二个参数表示保留的小数位数。
+```sql
 select round(235.415);
 select round(num, 2) from table;
+```
 
 - date_format()
 
