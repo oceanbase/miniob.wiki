@@ -10,22 +10,22 @@ miniob 设计的目标是面向在校学生、数据库从业者、爱好者，�
 
 为了帮助开发者更好的上手并学习 miniob, 建议阅读：
 
-1. [miniob 框架介绍](https://github.com/oceanbase/miniob/blob/main/docs/miniob-introduction.md)
-2. [如何编译 miniob 源码](https://github.com/oceanbase/miniob/blob/main/docs/how_to_build.md)
-3. [开发环境搭建(本地调试, 适用 Linux 和 Mac)](https://github.com/oceanbase/miniob/blob/main/docs/how_to_dev_miniob_by_vscode.md)
-4. [开发环境搭建(远程调试, 适用于 Window, Linux 和 Mac)](https://github.com/oceanbase/miniob/blob/main/docs/how_to_dev_in_docker_container_by_vscode.md)
-5. [miniob 词法语法解析开发与测试](https://github.com/oceanbase/miniob/blob/main/docs/miniob-sql-parser.md)
+1. [miniob 框架介绍](https://github.com/oceanbase/miniob/blob/main/docs/src/miniob-introduction.md)
+2. [如何编译 miniob 源码](https://github.com/oceanbase/miniob/blob/main/docs/src/how_to_build.md)
+3. [开发环境搭建(本地调试, 适用 Linux 和 Mac)](https://github.com/oceanbase/miniob/blob/main/docs/src/dev-env/how_to_dev_miniob_by_vscode.md)
+4. [开发环境搭建(远程调试, 适用于 Window, Linux 和 Mac)](https://github.com/oceanbase/miniob/blob/main/docs/src/dev-env/how_to_dev_in_docker_container_by_vscode.md)
+5. [miniob 词法语法解析开发与测试](https://github.com/oceanbase/miniob/blob/main/docs/src/design/miniob-sql-parser.md)
 
 更多的文档, 可以参考 [docs](https://github.com/oceanbase/miniob/tree/main/docs), 为了帮助大家更好的学习数据库基础知识, OceanBase 社区提供了一系列教程, 建议学习:
 
 1. [《从0到1数据库内核实战教程》  视频教程](https://open.oceanbase.com/activities/4921877?id=4921946)
 2. [《从0到1数据库内核实战教程》  基础讲义](https://github.com/oceanbase/kernel-quickstart)
-3. [《数据库管理系统实现》  华中科技大学实现教材](https://github.com/oceanbase/miniob/blob/main/docs/lectures/index.md)
+3. [《数据库管理系统实现》  华中科技大学实现教材](https://github.com/oceanbase/miniob/blob/main/docs/src/lectures/index.md)
 
 ## 系统架构
 
 miniob 整体架构如下图所示:
-![架构](https://github.com/oceanbase/miniob/blob/main/docs/images/miniob-introduction-sql-flow.png?raw=true)
+![架构](https://github.com/oceanbase/miniob/blob/main/docs/src/images/miniob-introduction-sql-flow.png?raw=true)
 
 其中:
 
@@ -64,7 +64,7 @@ OceanBase 初赛基于一套适合初学者实践的数据库实训平台 miniob
 
 ### 2. 大赛赛题
 
-[赛题介绍](https://github.com/oceanbase/miniob/blob/main/docs/miniob_topics.md) 
+[赛题介绍](https://github.com/oceanbase/miniob/blob/main/docs/src/game/miniob_topics.md) 
 
 ### 3. 提交测试
 
@@ -72,7 +72,7 @@ OceanBase 初赛基于一套适合初学者实践的数据库实训平台 miniob
 
 在提交前, 请参考并学习 [训练营使用说明](https://ask.oceanbase.com/t/topic/35600372)
 
-客户端输出需要满足一定要求，如果你的测试结果不符合预期，请参考 [miniob 输出约定](https://github.com/oceanbase/miniob/blob/main/docs/miniob-output-convention.md)。
+客户端输出需要满足一定要求，如果你的测试结果不符合预期，请参考 [miniob 输出约定](https://github.com/oceanbase/miniob/blob/main/docs/src/game/miniob-output-convention.md)。
 
 ### 4. 大赛FAQ
 
